@@ -1,38 +1,27 @@
+"use client";
+
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
 import { FaUser, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
+import { FormData } from "@/types/forms"; // import your shared type
 
-const PersonalInfo = ({ handleChange, handleProceed, handleSocialLogin }) => {
-  const [errors, setErrors] = useState({});
-  const [values, setValues] = useState({
-    fullname: "",
-    address: "",
-    city: "",
-    state: "",
-    email: "",
-    gender: "",
-    BusinessCategory: "",
-  });
+interface PersonalInfoProps {
+  formData: FormData;
+  setFormData: React.Dispatch<React.SetStateAction<FormData>>;
+  handleProceed: () => void;
+  handleSocialLogin: (provider: string) => void;
+}
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  const validateField = (id, value) => {
-    let message = "";
-    if (!value) {
-      message = `${id.charAt(0).toUpperCase() + id.slice(1)} is required.`;
-    } else if (id === "email" && !value.includes("@")) {
-      message = "Enter a valid email address.";
-    }
-    setErrors((prev) => ({ ...prev, [id]: message }));
-  };
-
-  const handleInputChange = (e) => {
+const PersonalInfo: React.FC<PersonalInfoProps> = ({
+  formData,
+  setFormData,
+  handleProceed,
+  handleSocialLogin,
+}) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     const { id, value } = e.target;
-    setValues((prev) => ({ ...prev, [id]: value }));
-    validateField(id, value);
-    handleChange(e); // still trigger parent validation
+    setFormData((prev) => ({ ...prev, [id]: value }));
   };
 
   return (
@@ -42,7 +31,6 @@ const PersonalInfo = ({ handleChange, handleProceed, handleSocialLogin }) => {
       transition={{ duration: 0.5, ease: "easeInOut" }}
       className="flex justify-center items-center min-h-screen"
     >
-      {/* Form Frame */}
       <div className="bg-black p-6 rounded-xl shadow-xl w-full max-w-md backdrop-blur-lg border border-white/20">
         <h1 className="text-3xl font-bold text-red-600 mb-2 text-center">
           Get Free Diagnostics
@@ -55,13 +43,13 @@ const PersonalInfo = ({ handleChange, handleProceed, handleSocialLogin }) => {
         <div className="flex flex-col gap-3 mb-6">
           <button
             onClick={() => handleSocialLogin("google")}
-            className="w-full bg-red-500 text-white px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 ease-in-out hover:bg-red-600 hover:scale-105 active:scale-95"
+            className="w-full bg-red-500 text-white px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all"
           >
             Sign in with Google
           </button>
           <button
             onClick={() => handleSocialLogin("facebook")}
-            className="w-full bg-blue-600 text-white px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 ease-in-out hover:bg-blue-700 hover:scale-105 active:scale-95"
+            className="w-full bg-blue-600 text-white px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all"
           >
             Sign in with Facebook
           </button>
@@ -106,16 +94,10 @@ const PersonalInfo = ({ handleChange, handleProceed, handleSocialLogin }) => {
               type={type}
               id={id}
               placeholder={placeholder}
-              value={values[id]}
-              className="w-full pl-10 p-3 border border-gray-400 rounded-lg text-black 
-                         focus:border-red-500 focus:ring-2 focus:ring-red-400 
-                         hover:shadow-md transition-all duration-300 ease-in-out"
+              value={formData[id as keyof FormData] as string}
+              className="w-full pl-10 p-3 border border-gray-400 rounded-lg text-black"
               onChange={handleInputChange}
-              aria-label={placeholder}
             />
-            {errors[id] && (
-              <p className="text-red-500 text-xs mt-1">{errors[id]}</p>
-            )}
           </div>
         ))}
 
@@ -123,39 +105,32 @@ const PersonalInfo = ({ handleChange, handleProceed, handleSocialLogin }) => {
         {[
           { id: "gender", options: ["Male", "Female", "Other"] },
           {
-            id: "BusinessCategory",
+            id: "businessCategory",
             options: ["Business", "Human Resource", "Social Development"],
           },
         ].map(({ id, options }) => (
           <div key={id} className="mb-4">
             <select
+              aria-label="idvalue"
               id={id}
-              value={values[id]}
-              className="w-full p-3 border border-gray-400 rounded-lg text-black 
-                         focus:border-red-500 focus:ring-2 focus:ring-red-400 
-                         hover:shadow-md transition-all duration-300 ease-in-out"
+              value={formData[id as keyof FormData] as string}
+              className="w-full p-3 border border-gray-400 rounded-lg text-black"
               onChange={handleInputChange}
-              aria-label={`Select ${id}`}
             >
               <option value="">{`Select ${id}`}</option>
               {options.map((option) => (
-                <option key={option} value={option.toLowerCase()}>
+                <option key={option} value={option}>
                   {option}
                 </option>
               ))}
             </select>
-            {errors[id] && (
-              <p className="text-red-500 text-xs mt-1">{errors[id]}</p>
-            )}
           </div>
         ))}
 
         {/* Proceed Button */}
         <button
           onClick={handleProceed}
-          className="w-full mt-4 px-6 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white font-semibold rounded-lg 
-                     shadow-md hover:shadow-lg transition-all duration-300 ease-in-out 
-                     hover:from-red-500 hover:to-red-600 hover:scale-105 active:scale-95"
+          className="w-full mt-4 px-6 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white font-semibold rounded-lg"
         >
           Next →
         </button>

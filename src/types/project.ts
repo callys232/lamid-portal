@@ -2,15 +2,15 @@ import { Consultant } from "./client";
 
 /* -------------------- PROJECT -------------------- */
 export interface Project {
-  _id?: string; // DB id
-  id: string; // Client id
+  _id?: string;
+  id: string;
 
   title: string;
   category: string;
   tech?: string;
   location?: string;
-  budget?: number; // numeric for calculations
-  hourlyRate?: number; // numeric for calculations
+  budget?: number;
+  hourlyRate?: number;
   rating?: number;
   organization?: string;
   image?: string;
@@ -87,7 +87,7 @@ export interface EscrowTransaction {
   createdAt: string;
   updatedAt: string;
   date?: string;
-  // type?: string;
+  type?: string;
   action?: string; // descriptive action
 }
 

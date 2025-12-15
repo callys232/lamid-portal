@@ -1,13 +1,26 @@
+"use client";
+
 import { useState } from "react";
 import { motion } from "framer-motion";
+import type { FormData } from "@/types/forms";
 
-const BusinessDocsPage = ({ formData, handleChange, handleProceed }) => {
-  const [fileError, setFileError] = useState("");
-  const [tableError, setTableError] = useState("");
+interface BusinessDocsPageProps {
+  formData: FormData;
+  setFormData: React.Dispatch<React.SetStateAction<FormData>>;
+  handleProceed: () => void;
+}
+
+const BusinessDocsPage: React.FC<BusinessDocsPageProps> = ({
+  formData,
+  setFormData,
+  handleProceed,
+}) => {
+  const [fileError, setFileError] = useState<string>("");
+  const [tableError, setTableError] = useState<string>("");
 
   // Handle File Upload Validation
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (
       file &&
       ![
@@ -20,11 +33,11 @@ const BusinessDocsPage = ({ formData, handleChange, handleProceed }) => {
       e.target.value = ""; // Reset input
     } else {
       setFileError("");
-      handleChange({ target: { id: "businessDocs", value: file?.name || "" } });
+      setFormData((prev) => ({ ...prev, businessDocs: file ?? null }));
     }
   };
 
-  const radioOptions = [
+  const radioOptions: string[] = [
     "Option 1",
     "Option 2",
     "Option 3",
@@ -34,13 +47,17 @@ const BusinessDocsPage = ({ formData, handleChange, handleProceed }) => {
   ];
 
   // Validate table selection before proceeding
-  const validateTable = () => {
-    const rows = document.querySelectorAll("tbody tr");
+  const validateTable = (): boolean => {
+    const rows = document.querySelectorAll(
+      "tbody tr"
+    ) as NodeListOf<HTMLTableRowElement>;
     let valid = true;
+
     rows.forEach((row) => {
       const checked = row.querySelector("input[type='radio']:checked");
       if (!checked) valid = false;
     });
+
     if (!valid) {
       setTableError("Please select one option in each row.");
       return false;
@@ -62,7 +79,6 @@ const BusinessDocsPage = ({ formData, handleChange, handleProceed }) => {
       transition={{ duration: 0.5, ease: "easeInOut" }}
       className="flex justify-center items-center min-h-screen"
     >
-      {/* Form Frame */}
       <div className="bg-black p-6 rounded-xl shadow-xl w-full max-w-md backdrop-blur-lg border border-white/20">
         <h2 className="text-2xl font-bold text-red-600 mb-4 text-center">
           Upload Business Documents
@@ -73,6 +89,7 @@ const BusinessDocsPage = ({ formData, handleChange, handleProceed }) => {
 
         {/* File Upload */}
         <input
+          aria-label="filetype"
           type="file"
           id="businessDocs"
           className="w-full p-3 border border-gray-400 rounded-lg mb-2 text-black 
@@ -96,15 +113,21 @@ const BusinessDocsPage = ({ formData, handleChange, handleProceed }) => {
             </tr>
           </thead>
           <tbody>
-            {[...Array(5)].map((_, rowIndex) => (
+            {Array.from({ length: 5 }).map((_, rowIndex) => (
               <tr key={rowIndex} className="border border-gray-600">
                 {radioOptions.map((option, colIndex) => (
                   <td key={colIndex} className="p-2 text-center">
                     <input
+                      aria-label="radiobtn"
                       type="radio"
                       name={`row${rowIndex}`}
                       value={option}
-                      onChange={handleChange}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          filter: option, // ✅ store selected option in `filter`
+                        }))
+                      }
                       className="accent-red-600"
                     />
                   </td>

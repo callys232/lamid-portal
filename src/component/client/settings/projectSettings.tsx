@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ProjectCard from "./CprojectCard";
 import { Project } from "@/types/project";
+import type { Consultant } from "@/types/client";
 
 interface ClientProjectSettingsProps {
   projects: Project[];
@@ -28,7 +29,7 @@ export default function ClientProjectSettings({
 
   const [files, setFiles] = useState<File[]>([]);
 
-  // Compute overall milestone progress
+  /** Compute overall milestone progress */
   const milestoneProgress =
     projectDetails?.milestones && projectDetails.milestones.length > 0
       ? Math.round(
@@ -39,11 +40,10 @@ export default function ClientProjectSettings({
         )
       : 0;
 
-  // Sync selected project safely
+  /** Sync selected project */
   useEffect(() => {
     if (!selectedProject) return;
 
-    // Async state update to avoid cascading renders
     const id = setTimeout(() => {
       setProjectDetails((prev) => {
         if (
@@ -51,7 +51,7 @@ export default function ClientProjectSettings({
           prev.id !== selectedProject.id ||
           prev._id !== selectedProject._id
         ) {
-          setFiles([]); // reset files only when project changes
+          setFiles([]);
           return { ...selectedProject };
         }
         return prev;
@@ -61,7 +61,7 @@ export default function ClientProjectSettings({
     return () => clearTimeout(id);
   }, [selectedProject]);
 
-  /** Update project field */
+  /** Generic project field update */
   const handleChange = <K extends keyof Project>(key: K, value: Project[K]) => {
     setProjectDetails((prev) => (prev ? { ...prev, [key]: value } : prev));
   };
@@ -81,7 +81,7 @@ export default function ClientProjectSettings({
     setFiles((prev) => [...prev, ...droppedFiles]);
   };
 
-  /** Select files via input */
+  /** Select files */
   const handleFilesSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newFiles = e.target.files ? Array.from(e.target.files) : [];
     setFiles((prev) => [...prev, ...newFiles]);
@@ -96,7 +96,7 @@ export default function ClientProjectSettings({
 
   return (
     <div className="flex w-full h-full gap-4">
-      {/* Sidebar: Project List */}
+      {/* Sidebar */}
       <div className="w-1/4 overflow-y-auto p-2 space-y-2">
         {projects.map((project) => (
           <ProjectCard
@@ -118,7 +118,7 @@ export default function ClientProjectSettings({
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3 }}
           >
-            {/* Project Overview */}
+            {/* Overview */}
             <h2 className="text-2xl font-bold text-white mb-2">
               {projectDetails.title}
             </h2>
@@ -126,7 +126,7 @@ export default function ClientProjectSettings({
               Category: {projectDetails.category}
             </p>
 
-            {/* Overall Milestone Progress */}
+            {/* Progress */}
             <div className="mb-4">
               <h3 className="text-lg font-semibold text-white mb-2">
                 Overall Milestone Progress
@@ -155,7 +155,7 @@ export default function ClientProjectSettings({
                       <span>{m.progress}%</span>
                     </div>
                     <input
-                      aria-label={`Milestone progress for ${m.title}`}
+                      aria-label="range"
                       type="range"
                       min={0}
                       max={100}
@@ -174,10 +174,10 @@ export default function ClientProjectSettings({
             <div className="mb-4">
               <h3 className="text-lg font-semibold text-white mb-2">Budget</h3>
               <input
-                aria-label="Project budget"
+                aria-label="text"
                 type="text"
                 value={projectDetails.budget ?? ""}
-                onChange={(e) => handleChange("budget", e.target.value)}
+                onChange={(e) => handleChange("budget", Number(e.target.value))}
                 className="w-full px-3 py-2 rounded bg-gray-800 text-white border border-gray-700"
               />
             </div>
@@ -188,21 +188,34 @@ export default function ClientProjectSettings({
                 Number of Consultants
               </h3>
               <input
-                aria-label="Number of consultants"
+                aria-label="number"
                 type="number"
                 min={0}
                 value={projectDetails.consultants?.length ?? 0}
-                onChange={(e) =>
-                  handleChange(
-                    "consultants",
-                    new Array(Number(e.target.value)).fill("")
-                  )
-                }
+                onChange={(e) => {
+                  const count = Number(e.target.value);
+
+                  const updatedConsultants: Consultant[] = Array.from(
+                    { length: count },
+                    (_, i) => ({
+                      id: `temp-${i}`,
+                      name: "",
+                      email: "",
+                      industry: "",
+                      delivery: "",
+                      rate: 0,
+                      rating: 0,
+                      role: "",
+                    })
+                  );
+
+                  handleChange("consultants", updatedConsultants);
+                }}
                 className="w-full px-3 py-2 rounded bg-gray-800 text-white border border-gray-700"
               />
             </div>
 
-            {/* Documents Upload */}
+            {/* Documents */}
             <div className="mb-4">
               <h3 className="text-lg font-semibold text-white mb-2">
                 Documents
@@ -215,7 +228,7 @@ export default function ClientProjectSettings({
               >
                 Drag & drop files here or click to upload
                 <input
-                  aria-label="Project documents"
+                  aria-label="filetype"
                   type="file"
                   id="fileInput"
                   multiple
@@ -235,7 +248,6 @@ export default function ClientProjectSettings({
                       <button
                         onClick={() => handleRemoveFile(index)}
                         className="text-red-500 hover:text-red-700 font-bold"
-                        aria-label={`Remove file ${file.name}`}
                       >
                         Remove
                       </button>
@@ -245,37 +257,7 @@ export default function ClientProjectSettings({
               )}
             </div>
 
-            {/* Project Settings */}
-            <div className="mb-4">
-              <h3 className="text-lg font-semibold text-white mb-2">
-                Project Settings
-              </h3>
-              <input
-                aria-label="Project priority"
-                type="text"
-                placeholder="Priority"
-                value={projectDetails.priority ?? ""}
-                onChange={(e) => handleChange("priority", e.target.value)}
-                className="w-full px-3 py-2 rounded bg-gray-800 text-white border border-gray-700 mb-2"
-              />
-              <input
-                aria-label="Project deadline"
-                type="date"
-                value={projectDetails.deadline ?? ""}
-                onChange={(e) => handleChange("deadline", e.target.value)}
-                className="w-full px-3 py-2 rounded bg-gray-800 text-white border border-gray-700 mb-2"
-              />
-              <input
-                aria-label="Project status"
-                type="text"
-                placeholder="Status"
-                value={projectDetails.status ?? ""}
-                onChange={(e) => handleChange("status", e.target.value)}
-                className="w-full px-3 py-2 rounded bg-gray-800 text-white border border-gray-700"
-              />
-            </div>
-
-            {/* Save Changes */}
+            {/* Save */}
             <button
               onClick={() => onSave?.(projectDetails)}
               className="px-4 py-2 bg-red-600 rounded hover:bg-red-700 text-white"

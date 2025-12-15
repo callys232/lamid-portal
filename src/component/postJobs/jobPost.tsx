@@ -24,12 +24,13 @@ const steps = [
 
 export default function JobPostingForm({ onSubmit }: JobPostingFormProps) {
   const [project, setProject] = useState<Project>({
+    id: "",
     title: "",
     category: "",
     description: "",
     location: "",
-    budget: "",
-    hourlyRate: "",
+    budget: 0,
+    hourlyRate: 0,
     skills: [],
     milestones: [],
     deadline: "",
@@ -128,12 +129,13 @@ export default function JobPostingForm({ onSubmit }: JobPostingFormProps) {
 
     // reset state
     setProject({
+      id: "",
       title: "",
       category: "",
       description: "",
       location: "",
-      budget: "",
-      hourlyRate: "",
+      budget: 0,
+      hourlyRate: 0,
       skills: [],
       milestones: [],
       deadline: "",

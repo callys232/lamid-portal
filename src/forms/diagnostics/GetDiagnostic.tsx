@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+"use client";
+
+import { useState, useEffect, ChangeEvent } from "react";
 import { motion } from "framer-motion";
 import PersonalInfo from "./PersonalInfo";
 import Portfolio from "./portfolio";
@@ -7,18 +9,23 @@ import CheckboxesPage from "./CheckboxesPage";
 import ReviewPage from "./ReviewPage";
 import SuccessPage from "./SuccessPage";
 import ProgressBar from "./progressBar";
+import { FormData } from "@/types/forms";
 
-const GetDiagnostics = () => {
+interface GetDiagnosticsProps {
+  closeModal?: () => void;
+}
+
+const GetDiagnostics: React.FC<GetDiagnosticsProps> = ({ closeModal }) => {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(true);
   const [error, setError] = useState("");
 
-  const [formData, setFormData] = useState(() => {
+  const [formData, setFormData] = useState<FormData>(() => {
     try {
       const savedData = localStorage.getItem("formData");
       return savedData
-        ? JSON.parse(savedData)
+        ? (JSON.parse(savedData) as FormData)
         : {
             fullname: "",
             email: "",
@@ -26,15 +33,33 @@ const GetDiagnostics = () => {
             address: "",
             city: "",
             state: "",
-            eventCategory: "",
+            businessCategory: "",
             resume: null,
             businessDocs: null,
-            tableData: Array(4).fill(Array(5).fill("")),
+            tableData: Array.from({ length: 4 }, () => Array(5).fill("")),
             checkboxes: [],
+            contactMethods: [],
+            experience: "",
+            filter: "",
           };
     } catch (error) {
       console.error("Error loading form data:", error);
-      return {};
+      return {
+        fullname: "",
+        email: "",
+        gender: "",
+        address: "",
+        city: "",
+        state: "",
+        businessCategory: "",
+        resume: null,
+        businessDocs: null,
+        tableData: Array.from({ length: 4 }, () => Array(5).fill("")),
+        checkboxes: [],
+        contactMethods: [],
+        experience: "",
+        filter: "",
+      };
     }
   });
 
@@ -49,22 +74,33 @@ const GetDiagnostics = () => {
     };
   }, [isFormOpen]);
 
-  const validateInputs = () => {
-    if (step === 1 && !formData.fullname)
-      return setError("Enter your full name.");
-    if (step === 2 && (!formData.email || !formData.email.includes("@")))
-      return setError("Enter a valid email.");
-    if (step === 3 && !formData.tableData.flat().some((cell) => cell !== ""))
-      return setError("Fill in at least one table field.");
-    if (step === 4 && formData.checkboxes.length === 0)
-      return setError("Select at least one option.");
+  const validateInputs = (): boolean => {
+    if (step === 1 && !formData.fullname) {
+      setError("Enter your full name.");
+      return false;
+    }
+    if (step === 2 && (!formData.email || !formData.email.includes("@"))) {
+      setError("Enter a valid email.");
+      return false;
+    }
+    if (
+      step === 3 &&
+      !formData.tableData.flat().some((cell) => cell.trim() !== "")
+    ) {
+      setError("Fill in at least one table field.");
+      return false;
+    }
+    if (step === 4 && formData.checkboxes.length === 0) {
+      setError("Select at least one option.");
+      return false;
+    }
 
     setError("");
     return true;
   };
 
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
+  const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     const allowedTypes = [
       "application/pdf",
       "application/msword",
@@ -77,7 +113,9 @@ const GetDiagnostics = () => {
       return;
     }
 
-    setFormData({ ...formData, [e.target.id]: file.name });
+    if (file) {
+      setFormData({ ...formData, [e.target.id]: file });
+    }
     setError("");
   };
 
@@ -106,7 +144,6 @@ const GetDiagnostics = () => {
       }`}
     >
       <div className="bg-black p-6 rounded-lg shadow-lg w-full max-w-md">
-        {/* Error Alert */}
         {error && (
           <div
             className="bg-red-900/40 border border-red-600 text-red-200 text-sm rounded-md p-2 mb-4 text-center"
@@ -116,7 +153,6 @@ const GetDiagnostics = () => {
           </div>
         )}
 
-        {/* Step Title */}
         <h3 className="text-lg font-semibold text-center text-white mb-4">
           {step === 1 && "Step 1: Personal Info"}
           {step === 2 && "Step 2: Portfolio Upload"}
@@ -126,19 +162,48 @@ const GetDiagnostics = () => {
           {step === 6 && "Success!"}
         </h3>
 
-        {/* Step Content */}
-        {step === 1 && <PersonalInfo handleChange={validateInputs} />}
+        {step === 1 && (
+          <PersonalInfo
+            formData={formData}
+            setFormData={setFormData}
+            handleProceed={handleProceed}
+            handleSocialLogin={(provider) =>
+              console.log("Login with", provider)
+            }
+          />
+        )}
         {step === 2 && (
-          <Portfolio formData={formData} handleChange={validateInputs} />
+          <Portfolio
+            formData={formData}
+            setFormData={setFormData}
+            handleProceed={handleProceed}
+          />
         )}
         {step === 3 && (
-          <TablePage formData={formData} handleChange={validateInputs} />
+          <TablePage
+            formData={formData}
+            setFormData={setFormData}
+            handleProceed={handleProceed}
+          />
         )}
-        {step === 4 && <CheckboxesPage handleChange={validateInputs} />}
-        {step === 5 && <ReviewPage formData={formData} />}
-        {step === 6 && <SuccessPage closeForm={() => setStep(1)} />}
+        {step === 4 && (
+          <CheckboxesPage
+            formData={formData}
+            setFormData={setFormData}
+            handleProceed={handleProceed}
+          />
+        )}
+        {step === 5 && (
+          <ReviewPage
+            formData={formData}
+            handlePrevious={handlePrevious}
+            handleSubmit={handleProceed}
+          />
+        )}
+        {step === 6 && (
+          <SuccessPage closeForm={closeModal ?? (() => setStep(1))} />
+        )}
 
-        {/* Navigation Buttons */}
         <div className="flex justify-between mt-6">
           {step > 1 && step < 6 && (
             <button
@@ -171,7 +236,6 @@ const GetDiagnostics = () => {
         </div>
       </div>
 
-      {/* Progress Bar */}
       <div className="w-full max-w-md p-4 mt-6">
         <ProgressBar step={step} totalSteps={6} />
       </div>

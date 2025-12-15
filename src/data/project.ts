@@ -7,8 +7,8 @@ export const exampleProjects: Project[] = [
     category: "Design & UX",
     tech: "React, Tailwind",
     location: "Remote",
-    budget: "$12,000",
-    hourlyRate: "$80/hr",
+    budget: 12000, // ✅ number
+    hourlyRate: 80, // ✅ number
     rating: 5,
     organization: "TechCorp Ltd",
     image: "/images/project1.jpg",
@@ -21,7 +21,7 @@ export const exampleProjects: Project[] = [
     priority: "High",
     deadline: "2025-12-15",
     status: "In Progress",
-    milestoneProgress: 70, // overall progress
+    milestoneProgress: 70,
   },
   {
     id: "p2",
@@ -29,8 +29,8 @@ export const exampleProjects: Project[] = [
     category: "Software Development",
     tech: "React Native, Node.js",
     location: "New York",
-    budget: "$25,000",
-    hourlyRate: "$100/hr",
+    budget: 25000, // ✅ number
+    hourlyRate: 100, // ✅ number
     rating: 4,
     organization: "InnovateX",
     image: "/images/project2.jpg",
@@ -51,8 +51,8 @@ export const exampleProjects: Project[] = [
     category: "Marketing",
     tech: "Google Ads, SEO Tools",
     location: "Remote",
-    budget: "$8,000",
-    hourlyRate: "$50/hr",
+    budget: 8000, // ✅ number
+    hourlyRate: 50, // ✅ number
     rating: 5,
     organization: "BrandBoost Inc",
     image: "/images/project3.jpg",

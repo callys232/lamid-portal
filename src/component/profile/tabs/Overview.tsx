@@ -61,9 +61,9 @@ export default function ProjectOverview({ project }: { project: Project }) {
       </div>
 
       {/* Extra Images */}
-      {images && (
+      {images && images.length > 0 && (
         <div className="flex gap-2 mt-2">
-          {images.split(",").map((img, i) => (
+          {images.map((img: string, i: number) => (
             <Image
               key={i}
               src={img}

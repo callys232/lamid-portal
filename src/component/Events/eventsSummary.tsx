@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import EventCard from "./eventCard";
-import EventModal from "./eventModal";
-import type { EventItem } from "@/types/eventTypes";
 import { useRouter } from "next/navigation";
+import EventCard from "./eventCard"; // ✅ PascalCase import to match file name
+import EventModal from "./eventsModal"; // ✅ PascalCase import to match file name
+import type { EventItem } from "@/types/eventTypes";
 import { mockEvents } from "@/mocks/mockEvents";
 
 const EventSummary: React.FC = () => {
@@ -14,6 +14,7 @@ const EventSummary: React.FC = () => {
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const router = useRouter();
 
+  // ✅ Fetch events once on mount
   useEffect(() => {
     async function fetchEvents() {
       try {
@@ -34,6 +35,7 @@ const EventSummary: React.FC = () => {
     fetchEvents();
   }, []);
 
+  // ✅ Pagination logic
   const eventsPerPage = 4;
   const totalPages = Math.ceil(events.length / eventsPerPage);
   const paginatedEvents = Array.from({ length: totalPages }, (_, i) =>
@@ -43,6 +45,7 @@ const EventSummary: React.FC = () => {
   return (
     <div className="min-h-screen bg-black text-white py-6 px-4">
       <main className="max-w-6xl mx-auto">
+        {/* ✅ Loading / Empty states */}
         {loading ? (
           <p className="text-center text-gray-400">Loading events...</p>
         ) : events.length === 0 ? (
@@ -68,7 +71,7 @@ const EventSummary: React.FC = () => {
           ))
         )}
 
-        {/* Pagination dots */}
+        {/* ✅ Pagination dots */}
         <div className="flex justify-center space-x-2 mt-8">
           {Array.from({ length: totalPages }, (_, index) => (
             <button
@@ -85,7 +88,7 @@ const EventSummary: React.FC = () => {
         </div>
       </main>
 
-      {/* Modal */}
+      {/* ✅ Modal */}
       {selectedEvent && (
         <EventModal
           event={selectedEvent}

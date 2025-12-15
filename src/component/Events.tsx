@@ -3,7 +3,27 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Head from "next/head";
 
-const EventCard = ({ event, index, selectedEventId, onSelect }) => {
+// Define the shape of an Event
+interface Event {
+  id: number;
+  name: string;
+  image: string;
+}
+
+// Props for EventCard
+interface EventCardProps {
+  event: Event;
+  index: number;
+  selectedEventId: number | null;
+  onSelect: (id: number) => void;
+}
+
+const EventCard: React.FC<EventCardProps> = ({
+  event,
+  index,
+  selectedEventId,
+  onSelect,
+}) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -42,7 +62,17 @@ const EventCard = ({ event, index, selectedEventId, onSelect }) => {
   );
 };
 
-const Events = ({
+// Props for Events
+interface EventsProps {
+  categories?: string[];
+  events?: Event[];
+  showSignUp?: boolean;
+  showMore?: boolean;
+  onSignUp?: () => void;
+  onMore?: () => void;
+}
+
+const Events: React.FC<EventsProps> = ({
   categories = ["Startups", "Growth Firms", "Co-operatives", "Social Sector"],
   events = [
     { id: 1, name: "About To Disappear Jobs", image: "/EfficiencyIcon.png" },
@@ -55,7 +85,7 @@ const Events = ({
   onSignUp = () => console.log("Sign Up clicked"),
   onMore = () => console.log("More clicked"),
 }) => {
-  const [selectedEventId, setSelectedEventId] = useState(null);
+  const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
 
   return (
     <>

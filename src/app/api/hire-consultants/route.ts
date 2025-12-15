@@ -1,15 +1,17 @@
-import type { NextApiRequest, NextApiResponse } from "next";
+import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse
-) {
-  if (req.method !== "POST") return res.status(405).end();
-
-  const { consultantId, consultantEmail } = req.body;
-
+export async function POST(request: Request) {
   try {
+    const { consultantId, consultantEmail } = await request.json();
+
+    if (!consultantId || !consultantEmail) {
+      return NextResponse.json(
+        { error: "Missing consultantId or consultantEmail" },
+        { status: 400 }
+      );
+    }
+
     const transporter = nodemailer.createTransport({
       service: "gmail", // or your SMTP provider
       auth: {
@@ -34,9 +36,13 @@ export default async function handler(
       text: `Consultant ${consultantId} has been hired.`,
     });
 
-    return res.status(200).json({ success: true });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Failed to process hire request" });
+    return NextResponse.json({ success: true }, { status: 200 });
+  } catch (error) {
+    console.error("Hire consultant error:", error);
+
+    return NextResponse.json(
+      { error: "Failed to process hire request" },
+      { status: 500 }
+    );
   }
 }

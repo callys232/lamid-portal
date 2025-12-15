@@ -3,19 +3,15 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import type { EventItem } from "@/types/eventTypes";
+import type { EventModalProps } from "@/types/eventTypes"; // ✅ Import unified props
 import EventSignupForm from "@/forms/eventSignUp";
-
-interface EventModalProps {
-  event: EventItem;
-  isOpen: boolean;
-  onClose: () => void;
-}
 
 export default function EventModal({
   event,
   isOpen,
   onClose,
+  primaryAction,
+  secondaryAction,
 }: EventModalProps) {
   const [currentImage, setCurrentImage] = useState(0);
   const [showSignup, setShowSignup] = useState(false);
@@ -120,18 +116,29 @@ export default function EventModal({
             {/* Buttons */}
             {!showSignup && (
               <div className="flex gap-4">
-                <button
-                  onClick={() => setShowSignup(true)}
-                  className="px-5 py-2 rounded-md font-semibold bg-orange-500 hover:bg-[#c21219] text-white transition"
-                >
-                  Sign Up for This Event
-                </button>
+                {primaryAction && (
+                  <button
+                    onClick={primaryAction.onClick}
+                    className="px-5 py-2 rounded-md font-semibold bg-orange-500 hover:bg-[#c21219] text-white transition"
+                  >
+                    {primaryAction.label}
+                  </button>
+                )}
+
+                {secondaryAction && (
+                  <button
+                    onClick={secondaryAction.onClick}
+                    className="px-5 py-2 rounded-md font-semibold border border-orange-500 text-orange-500 hover:text-white hover:bg-orange-500 transition"
+                  >
+                    {secondaryAction.label}
+                  </button>
+                )}
 
                 <button
                   onClick={onClose}
-                  className="px-5 py-2 rounded-md font-semibold border border-orange-500 text-orange-500 hover:text-white hover:bg-orange-500 transition"
+                  className="px-5 py-2 rounded-md font-semibold border border-gray-500 text-gray-300 hover:text-white hover:bg-gray-700 transition"
                 >
-                  All Events
+                  Close
                 </button>
               </div>
             )}

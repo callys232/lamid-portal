@@ -1,18 +1,35 @@
+"use client";
+
 import { useState } from "react";
 import { motion } from "framer-motion";
+import type { FormData } from "@/types/forms";
 
-const TablePage = ({ formData, handleChange, handleProceed }) => {
-  const [tableData, setTableData] = useState(formData.tableData || []);
-  const [errors, setErrors] = useState({});
+interface TablePageProps {
+  formData: FormData;
+  setFormData: React.Dispatch<React.SetStateAction<FormData>>;
+  handleProceed: () => void;
+}
+
+type Errors = Record<string, string> & { general?: string };
+
+const TablePage: React.FC<TablePageProps> = ({
+  formData,
+  setFormData,
+  handleProceed,
+}) => {
+  const [errors, setErrors] = useState<Errors>({});
 
   // Handle Table Data Updates
-  const handleTableChange = (e, rowIndex, colIndex) => {
-    const updatedTable = [...tableData];
+  const handleTableChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    rowIndex: number,
+    colIndex: number
+  ) => {
+    const updatedTable = [...formData.tableData];
     updatedTable[rowIndex][colIndex] = e.target.value;
-    setTableData(updatedTable);
-    handleChange({ target: { id: "tableData", value: updatedTable } });
+    setFormData((prev) => ({ ...prev, tableData: updatedTable }));
 
-    // Inline validation: each cell can show an error if left blank after typing
+    // Inline validation
     if (!e.target.value.trim()) {
       setErrors((prev) => ({
         ...prev,
@@ -29,12 +46,17 @@ const TablePage = ({ formData, handleChange, handleProceed }) => {
 
   // Add a new row
   const addRow = () => {
-    setTableData([...tableData, Array(5).fill("")]);
+    setFormData((prev) => ({
+      ...prev,
+      tableData: [...prev.tableData, Array(5).fill("")],
+    }));
   };
 
   // Validate before proceeding
   const validateTable = () => {
-    const hasData = tableData.flat().some((cell) => cell.trim() !== "");
+    const hasData = formData.tableData
+      .flat()
+      .some((cell) => cell.trim() !== "");
     if (!hasData) {
       setErrors({ general: "Please fill in at least one table field." });
       return false;
@@ -56,7 +78,6 @@ const TablePage = ({ formData, handleChange, handleProceed }) => {
       transition={{ duration: 0.5, ease: "easeInOut" }}
       className="flex justify-center items-center min-h-screen"
     >
-      {/* Form Frame */}
       <div className="bg-black p-6 rounded-xl shadow-xl w-full max-w-md backdrop-blur-lg border border-white/20">
         <h2 className="text-2xl font-bold text-red-600 mb-4 text-center">
           Table Data Entry
@@ -72,24 +93,31 @@ const TablePage = ({ formData, handleChange, handleProceed }) => {
           </p>
         )}
 
-        {/* Table Styling */}
+        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full border border-gray-600 rounded-lg shadow-md">
             <thead>
               <tr className="bg-gray-700 text-white text-sm">
-                <th className="p-2">Column 1</th>
-                <th className="p-2">Column 2</th>
-                <th className="p-2">Column 3</th>
-                <th className="p-2">Column 4</th>
-                <th className="p-2">Column 5</th>
+                {[
+                  "Column 1",
+                  "Column 2",
+                  "Column 3",
+                  "Column 4",
+                  "Column 5",
+                ].map((col) => (
+                  <th key={col} className="p-2">
+                    {col}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {tableData.map((row, rowIndex) => (
+              {formData.tableData.map((row, rowIndex) => (
                 <tr key={rowIndex} className="border border-gray-600">
                   {row.map((cell, colIndex) => (
                     <td key={colIndex} className="p-2 text-center">
                       <input
+                        aria-label="text"
                         type="text"
                         value={cell}
                         onChange={(e) =>

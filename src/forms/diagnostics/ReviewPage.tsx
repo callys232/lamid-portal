@@ -1,20 +1,39 @@
-import { motion } from "framer-motion";
+"use client";
 
-const ReviewPage = ({ formData, handlePrevious, handleSubmit }) => {
-  const fields = [
+import { motion } from "framer-motion";
+import type { FormData } from "@/types/forms"; // ✅ use shared type
+
+interface ReviewPageProps {
+  formData: FormData;
+  handlePrevious: () => void;
+  handleSubmit: () => void;
+}
+
+const ReviewPage: React.FC<ReviewPageProps> = ({
+  formData,
+  handlePrevious,
+  handleSubmit,
+}) => {
+  const fields: { label: string; value: string }[] = [
     { label: "Full Name", value: formData.fullname },
     { label: "Email", value: formData.email },
-    { label: "Phone", value: formData.phone },
+    { label: "Phone", value: formData.contactMethods.join(", ") || "Missing" },
     {
       label: "Address",
       value: `${formData.address}, ${formData.city}, ${formData.state}`,
     },
     { label: "Gender", value: formData.gender },
-    { label: "Event Category", value: formData.eventCategory },
-    { label: "Resume", value: formData.resume || "Not uploaded" },
+    { label: "Business Category", value: formData.businessCategory },
+    { label: "Experience", value: formData.experience || "Not specified" },
+    {
+      label: "Resume",
+      value: formData.resume ? formData.resume.name : "Not uploaded",
+    },
     {
       label: "Business Documents",
-      value: formData.businessDocs || "Not uploaded",
+      value: formData.businessDocs
+        ? formData.businessDocs.name
+        : "Not uploaded",
     },
   ];
 
@@ -40,12 +59,15 @@ const ReviewPage = ({ formData, handlePrevious, handleSubmit }) => {
               <strong className="text-red-400">{label}:</strong>{" "}
               <span
                 className={
-                  value === "Not uploaded" || value === ""
+                  value === "Not uploaded" ||
+                  value === "" ||
+                  value === "Missing" ||
+                  value === "Not specified"
                     ? "text-red-500"
                     : "text-gray-200"
                 }
               >
-                {value || "Missing"}
+                {value}
               </span>
             </p>
           ))}

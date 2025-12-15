@@ -8,7 +8,7 @@ const GOOGLE_FORM_ACTION =
 interface SignupModalProps {
   isOpen: boolean;
   onClose: () => void;
-  event?: { title?: string };
+  event?: { title?: string } | null;
 }
 
 type FormDataType = {

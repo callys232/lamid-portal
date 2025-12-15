@@ -13,7 +13,7 @@ type ProjectFilters = {
   category: string;
   tech: string;
   location: string;
-  budget: string;
+  budget: string; // ✅ string so "All" works
 };
 
 /* -------------------- DEFAULT FILTERS -------------------- */
@@ -47,8 +47,13 @@ export default function ProjectsSection({
           (p) => ({
             ...p,
             _id: p._id || p.id,
-            id: p.id || p._id,
-            budget: p.budget !== undefined ? String(p.budget) : undefined,
+            id: p.id || p._id || "", // ✅ always string
+            budget:
+              typeof p.budget === "number"
+                ? p.budget
+                : p.budget !== undefined
+                ? Number(p.budget)
+                : undefined, // ✅ keep numeric
           })
         );
 
@@ -60,7 +65,7 @@ export default function ProjectsSection({
         ].map((p) => ({
           ...p,
           _id: p._id || p.id,
-          id: p.id || p._id,
+          id: p.id || p._id || "",
         }));
         setProjects(mockProjects);
       } finally {
@@ -120,7 +125,8 @@ export default function ProjectsSection({
       const matchesLocation =
         filters.location === "All" || p.location === filters.location;
       const matchesBudget =
-        filters.budget === "All" || Number(p.budget) <= Number(filters.budget);
+        filters.budget === "All" ||
+        (p.budget !== undefined && Number(p.budget) <= Number(filters.budget));
 
       return (
         matchesSearch &&

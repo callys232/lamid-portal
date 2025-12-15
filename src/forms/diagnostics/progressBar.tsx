@@ -1,13 +1,27 @@
+"use client";
+
 import { motion } from "framer-motion";
 import "./progress.css";
 
-const ProgressBar = ({ step, totalSteps }) => {
-  const progressPercentage = (step / totalSteps) * 100;
+interface ProgressBarProps {
+  step: number;
+  totalSteps: number;
+}
+
+const ProgressBar: React.FC<ProgressBarProps> = ({ step, totalSteps }) => {
+  // Clamp percentage between 0–100
+  const progressPercentage = Math.min(
+    100,
+    Math.max(0, (step / totalSteps) * 100)
+  );
 
   return (
     <div className="progress-container w-full max-w-md mx-auto mt-6">
-      {/* Step Indicator */}
-      <p className="progress-text text-gray-300 text-sm mb-2 text-center">
+      {/* Step Indicator (accessible name) */}
+      <p
+        id="progress-label"
+        className="progress-text text-gray-300 text-sm mb-2 text-center"
+      >
         Step {step} of {totalSteps}
       </p>
 
@@ -15,9 +29,10 @@ const ProgressBar = ({ step, totalSteps }) => {
       <div
         className="relative progress-bar bg-gray-700 rounded-full h-4 overflow-hidden shadow-inner"
         role="progressbar"
-        aria-valuenow={step}
-        aria-valuemin={1}
-        aria-valuemax={totalSteps}
+        aria-labelledby="progress-label"
+        // aria-valuenow={step}
+        // aria-valuemin={1}
+        // aria-valuemax={totalSteps}
       >
         {/* Animated Fill */}
         <motion.div

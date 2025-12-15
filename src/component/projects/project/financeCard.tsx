@@ -9,7 +9,7 @@ export default function FinanceCard({
   budget,
 }: {
   transactions: EscrowTransaction[];
-  budget?: string;
+  budget?: number;
 }) {
   const totalReleased = transactions
     .filter((t) => t.status === "released")

@@ -7,7 +7,7 @@ import Head from "next/head";
 import FormInput from "./formInput";
 import FormSelect from "./formSelect";
 import FormTextArea from "./formTextarea";
-import FileUpload from "./formFileUpload";
+import FileUpload from "./formFileupload";
 import ProgressBar from "./progressBar";
 
 import { User } from "@/types/user";
@@ -53,7 +53,7 @@ const initialFormData: TalentClubFormData = {
   cvFile: null,
 };
 
-const TalentClubForm: React.FC = () => {
+const TalentClubForm: React.FC<TalentClubProps> = ({ closeModal, user }) => {
   const [formData, setFormData] = useState<TalentClubFormData>(initialFormData);
   const [errors, setErrors] = useState<
     Partial<Record<keyof TalentClubFormData, string>>
@@ -94,8 +94,10 @@ const TalentClubForm: React.FC = () => {
     ];
 
     requiredFields.forEach((key) => {
-      if (!formData[key].toString().trim())
+      const value = formData[key] ?? "";
+      if (!value.toString().trim()) {
         newErrors[key] = "This field is required";
+      }
     });
 
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
@@ -120,8 +122,8 @@ const TalentClubForm: React.FC = () => {
     Object.entries(formData).forEach(([key, value]) => {
       if (key === "cvFile" && value) {
         body.append("cvFile", value);
-      } else {
-        body.append(key, value as string);
+      } else if (typeof value === "string") {
+        body.append(key, value);
       }
     });
 
@@ -142,9 +144,11 @@ const TalentClubForm: React.FC = () => {
     setIsSubmitting(false);
   };
 
-  const totalFields = Object.keys(formData).length;
-  const filledFields = Object.values(formData).filter((v) =>
-    typeof v === "string" ? v.trim() !== "" : v !== null
+  const totalFields = Object.keys(formData).filter(
+    (f) => f !== "cvFile"
+  ).length;
+  const filledFields = Object.entries(formData).filter(([key, v]) =>
+    key === "cvFile" ? v !== null : typeof v === "string" && v.trim() !== ""
   ).length;
 
   const progress = Math.round((filledFields / totalFields) * 100);
@@ -166,6 +170,12 @@ const TalentClubForm: React.FC = () => {
         <h2 className="text-3xl font-bold text-orange-500 mb-6">
           Join the HCD Talent Club
         </h2>
+
+        {user && (
+          <p className="text-sm text-gray-300 mb-4">
+            Logged in as: <strong>{user.name}</strong> ({user.email})
+          </p>
+        )}
 
         {/* Progress Bar */}
         <ProgressBar progress={progress} />
@@ -283,7 +293,7 @@ const TalentClubForm: React.FC = () => {
         {/* File Upload */}
         <FileUpload
           label="Upload CV (PDF or DOC)"
-          name="cvFile" // <-- add this
+          name="cvFile"
           onChange={(file) =>
             setFormData((prev) => ({ ...prev, cvFile: file }))
           }
@@ -298,11 +308,21 @@ const TalentClubForm: React.FC = () => {
           {isSubmitting ? "Submitting..." : "Submit Application"}
         </button>
 
+        {/* Success Message */}
         {showSuccess && (
           <p className="text-green-400 text-center mt-4">
             ✅ Thank you! Your application has been submitted successfully.
           </p>
         )}
+
+        {/* Close Button */}
+        <button
+          type="button"
+          onClick={closeModal}
+          className="w-full py-2 mt-4 rounded-lg font-semibold bg-gray-700 text-white hover:bg-gray-600 transition-all duration-200"
+        >
+          Close
+        </button>
       </form>
     </>
   );

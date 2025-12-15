@@ -42,7 +42,7 @@ const initialData: TrainingFormData = {
   comments: "",
 };
 
-export default function TrainingForm() {
+export default function TrainingForm({ closeModal, user }: TrainingFormProps) {
   const [formData, setFormData] = useState<TrainingFormData>(initialData);
   const [errors, setErrors] = useState<
     Partial<Record<keyof TrainingFormData, string>>
@@ -121,6 +121,12 @@ export default function TrainingForm() {
         HCD Training Registration
       </h2>
 
+      {user && (
+        <p className="text-sm text-gray-300 mb-4">
+          Logged in as: <strong>{user.name}</strong> ({user.email})
+        </p>
+      )}
+
       {Object.entries({
         fullName: "Full Name",
         email: "Email Address",
@@ -146,8 +152,9 @@ export default function TrainingForm() {
         </div>
       ))}
 
+      {/* Training Track */}
       <select
-        aria-label="trianing"
+        aria-label="trainintrack"
         name="trainingTrack"
         value={formData.trainingTrack}
         onChange={handleChange}
@@ -163,8 +170,9 @@ export default function TrainingForm() {
         <p className="text-red-400 text-sm">{errors.trainingTrack}</p>
       )}
 
+      {/* Preferred Date */}
       <input
-        aria-label="date"
+        aria-label="preffereddate"
         type="date"
         name="preferredDate"
         value={formData.preferredDate}
@@ -175,8 +183,9 @@ export default function TrainingForm() {
         <p className="text-red-400 text-sm">{errors.preferredDate}</p>
       )}
 
+      {/* Mode of Attendance */}
       <select
-        aria-label="modetoattden"
+        aria-label="modeofattending"
         name="modeOfAttendance"
         value={formData.modeOfAttendance}
         onChange={handleChange}
@@ -191,8 +200,9 @@ export default function TrainingForm() {
         <p className="text-red-400 text-sm">{errors.modeOfAttendance}</p>
       )}
 
+      {/* Payment Agreement */}
       <select
-        aria-label="payment"
+        aria-label="paymetntype"
         name="paymentAgreement"
         value={formData.paymentAgreement}
         onChange={handleChange}
@@ -210,6 +220,7 @@ export default function TrainingForm() {
         <p className="text-red-400 text-sm">{errors.paymentAgreement}</p>
       )}
 
+      {/* Consent */}
       <select
         aria-label="consent"
         name="consent"
@@ -225,6 +236,7 @@ export default function TrainingForm() {
         <p className="text-red-400 text-sm">{errors.consent}</p>
       )}
 
+      {/* Comments */}
       <textarea
         name="comments"
         value={formData.comments || ""}
@@ -234,6 +246,7 @@ export default function TrainingForm() {
         className="w-full px-4 py-2 rounded-lg border border-white/30 bg-white/10 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
       />
 
+      {/* Submit */}
       <button
         type="submit"
         disabled={isSubmitting}
@@ -246,11 +259,21 @@ export default function TrainingForm() {
         {isSubmitting ? "Submitting..." : "Submit Registration"}
       </button>
 
+      {/* Success Message */}
       {showSuccess && (
         <p className="text-green-400 text-center mt-4">
           ✅ Your registration was submitted successfully!
         </p>
       )}
+
+      {/* Close Button */}
+      <button
+        type="button"
+        onClick={closeModal}
+        className="w-full py-2 mt-4 rounded-lg font-semibold bg-gray-700 text-white hover:bg-gray-600 transition-all duration-200"
+      >
+        Close
+      </button>
     </form>
   );
 }
